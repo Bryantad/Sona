@@ -1,0 +1,250 @@
+//
+// Sona Language Grammar v0.15.x certified frontend.
+// Historical productions may be recognized for migration diagnostics.
+//
+
+start: statement_list
+
+// FIXED: Block statements don't need semicolons, simple statements do
+statement_list: _statement_item*
+
+_statement_item: block_stmt
+              | simple_stmt ";"?
+              | ";"  // Allow standalone semicolons
+
+// Block statements - no semicolon required after closing brace.
+// Some historical productions below are rejected by the parser before runtime.
+?block_stmt: enhanced_if_stmt
+           | enhanced_while_stmt
+           | enhanced_for_stmt
+           | repeat_stmt
+           | func_def
+           | class_def
+           | enhanced_try_stmt
+           | match_stmt
+           | when_stmt
+           | focus_block_stmt
+
+// Simple statements - semicolon optional (recommended)
+?simple_stmt: cognitive_stmt
+            | expr
+            | import_stmt
+            | export_stmt
+            | var_assignment
+            | bare_assignment
+            | destructuring_assignment
+            | print_stmt
+            | show_stmt
+            | think_stmt
+            | calculate_stmt
+            | return_stmt
+            | break_stmt
+            | continue_stmt
+
+// ======== Control Flow ========
+
+// Enhanced if/else/elif with complete support
+enhanced_if_stmt: "if" expr "{" statement_list "}" elif_clause* else_clause? -> enhanced_if_stmt
+elif_clause: "else" "if" expr "{" statement_list? "}" -> elif_clause
+else_clause: "else" "{" statement_list "}" -> else_clause
+
+// Enhanced loops with break/continue support
+enhanced_for_stmt: "for" NAME "in" expr "{" statement_list? "}" -> enhanced_for_stmt
+enhanced_while_stmt: "while" expr "{" statement_list? "}" -> enhanced_while_stmt
+
+// Enhanced try/catch/finally with exception type matching
+enhanced_try_stmt: "try" "{" statement_list? "}" catch_clause+ finally_clause? -> enhanced_try_stmt
+// Support both: catch Exception as e { } AND catch e { } (catch-all)
+catch_clause: "catch" exception_type "as" NAME "{" statement_list? "}" -> catch_clause
+            | "catch" NAME "{" statement_list? "}" -> catch_clause_simple
+finally_clause: "finally" "{" statement_list? "}" -> finally_clause
+exception_type: NAME | STRING
+
+// Return, break, continue
+return_stmt: "return" [expr] -> return_stmt
+break_stmt: "break" -> break_stmt
+continue_stmt: "continue" -> continue_stmt
+
+// AI functions use ordinary postfix call syntax instead of special statements.
+// This allows proper runtime parameter validation instead of parse-time errors
+
+// Cognitive programming statements - FIXED to support function call syntax  
+cognitive_stmt: cognitive_check_stmt
+                    | focus_mode_stmt
+                    | working_memory_stmt
+                    | intent_stmt
+                    | intent_annotation_stmt
+                    | decision_stmt
+                    | cognitive_scope_stmt
+                    | cognitive_trace_stmt
+                    | explain_step_stmt
+                    | profile_stmt
+
+// FIXED: Use proper function call syntax instead of block syntax
+cognitive_check_stmt: "cognitive_check" "(" [arguments] ")" -> cognitive_check_stmt
+focus_mode_stmt: "focus_mode" "(" [arguments] ")" -> focus_mode_stmt
+working_memory_stmt: "working_memory" "(" [arguments] ")" -> working_memory_stmt
+intent_stmt: "intent" "(" [arguments] ")" -> intent_stmt
+intent_annotation_stmt: "@intent" STRING -> intent_annotation_stmt
+                     | "@intent" "(" [arguments] ")" -> intent_annotation_stmt
+decision_stmt: "decision" "(" [arguments] ")" -> decision_stmt
+cognitive_trace_stmt: "cognitive_trace" "(" [arguments] ")" -> cognitive_trace_stmt
+explain_step_stmt: "explain_step" "(" [arguments] ")" -> explain_step_stmt
+cognitive_scope_stmt: "cognitive_scope" "(" [arguments] ")" "{" statement_list? "}" -> cognitive_scope_stmt
+profile_stmt: "profile" "(" [arguments] ")" -> profile_stmt
+focus_block_stmt: "focus" ["(" [arguments] ")"] "{" statement_list? "}" -> focus_block_stmt
+
+// ======== Variable Assignments ========
+BINDING_KIND.20: "let" | "const"
+var_assignment: BINDING_KIND NAME "=" expr -> var_assignment
+bare_assignment: NAME "=" expr -> bare_assignment
+
+// FIXED: Support destructuring with proper expression handling
+destructuring_assignment: BINDING_KIND destructuring_pattern "=" expr -> destructuring_assignment
+destructuring_pattern: "{" destructuring_list "}"
+                                  | "[" destructuring_list "]"
+destructuring_list: NAME ("," NAME)*
+
+// ======== Expressions ========
+// FIXED: Proper operator precedence and complex expression support
+// Support both symbol (&&, ||) and keyword (and, or) forms
+
+?expr: or_expr
+
+?or_expr: and_expr (OR_OP and_expr)*
+?and_expr: equality_expr (AND_OP equality_expr)*
+?equality_expr: comparison_expr (EQUALITY_OP comparison_expr)*
+?comparison_expr: additive_expr (COMPARISON_OP additive_expr)*
+?additive_expr: multiplicative_expr (ADDITIVE_OP multiplicative_expr)*
+?multiplicative_expr: unary_expr (MULTIPLICATIVE_OP unary_expr)*
+?unary_expr: (UNARY_OP | ADDITIVE_OP) unary_expr | power_expr
+?power_expr: postfix_expr [POW_OP unary_expr]
+?postfix_expr: atom_expr (call_suffix | index_suffix | prop_suffix)*
+
+// Priority prevents an optional-semicolon statement split from interpreting
+// `callee(args)` as two adjacent expressions.
+call_suffix.100: "(" [arguments] ")"
+index_suffix: "[" expr "]"
+prop_suffix: "." prop_name
+
+prop_name: NAME
+        | MATCH
+        | REPEAT
+        | AND_OP
+        | OR_OP
+        | UNARY_OP
+
+// FIXED: Enhanced atom expressions with proper function call support
+?atom_expr: atom
+
+?atom: NUMBER
+        | STRING
+        | TEMPLATE_STRING
+        | "true" -> true
+        | "True" -> true
+        | "false" -> false
+        | "False" -> false
+        | "null" -> null
+        | "None" -> null
+        | NAME -> variable
+        | "(" expr ")"
+        | when_expr
+        | list_literal
+        | dict_literal
+
+// When expression
+when_expr: "when" "{" when_expr_cases "}" -> when_expr
+when_expr_cases: when_expr_case (";" when_expr_case)* [";"]
+when_expr_case: expr "=>" expr -> when_expr_case
+
+// Calls, indexing, and member access are handled only by postfix_expr.
+
+// Enhanced: keyword args + spread args
+arguments: argument ("," argument)* -> arg_list
+?argument: NAME "=" expr -> kw_arg
+        | "..." expr     -> spread_arg
+        | expr           -> pos_arg
+
+// ======== Collections ========
+list_literal: "[" [list_elements] "]" -> list_literal
+list_elements: expr ("," expr)*
+
+dict_literal: "{" [dict_elements] "}" -> dict_literal
+dict_elements: dict_pair ("," dict_pair)*
+dict_pair: (NAME | STRING) ":" expr
+
+// ======== Other Statements ========
+import_stmt: "import" import_path ["as" NAME] -> import_stmt
+export_stmt: "export" (func_def | class_def | var_assignment) -> export_stmt
+import_path: NAME ("." NAME)*
+
+print_stmt: "print" "(" [arguments] ")" -> print_stmt
+show_stmt: "show" "(" [arguments] ")" -> show_stmt
+think_stmt: "think" "(" [arguments] ")" -> think_stmt
+calculate_stmt: "calculate" "(" [arguments] ")" -> calculate_stmt
+
+// When and match statements
+when_stmt: "when" expr "{" when_cases "}" -> when_stmt
+when_cases: when_case+
+when_case: expr "=>" statement_list -> when_case
+
+match_stmt: MATCH expr "{" match_cases "}" -> match_stmt
+        | MATCH expr "{" match_block_cases default_case? "}" -> match_stmt
+match_cases: match_case+
+match_case: pattern "=>" statement_list -> match_case
+pattern.1: expr | NAME
+
+// Legacy/nested match form (used by some tests)
+match_block_cases: match_block_case+
+match_block_case: "when" expr "{" statement_list? "}" -> match_block_case
+default_case: "default" "{" statement_list? "}" -> default_case
+
+repeat_stmt: REPEAT NUMBER "{" statement_list "}" -> repeat_stmt
+
+// ======== Function and Class Definitions ========
+func_def: "func" (NAME | MATCH | REPEAT) "(" [func_params] ")" "{" statement_list "}" -> func_def
+        | "def" (NAME | MATCH | REPEAT) "(" [func_params] ")" "{" statement_list "}" -> func_def
+
+func_params: func_param ("," func_param)*
+?func_param: "..." NAME ["=" expr] -> vararg_param
+                | NAME ["=" expr] -> normal_param
+
+class_def: "class" NAME ["(" NAME ")"] "{" class_body "}" -> class_def
+class_body: _class_member_item*
+_class_member_item: func_def ";"?
+                  | var_assignment ";"?
+                  | ";"  // Allow standalone semicolons
+
+// ======== FIXED Terminals (v1.0.0) ========
+MATCH.5: /match(?![a-zA-Z0-9_])/ 
+REPEAT.5: /repeat(?![a-zA-Z0-9_])/
+NAME: /[a-zA-Z_][a-zA-Z0-9_]*/
+NUMBER: /\d+(\.\d+)?/
+
+// Operator terminals (with priorities to avoid conflicts)
+// Boolean operators - support both symbol and keyword forms
+OR_OP.3: "||" | /or(?![a-zA-Z0-9_])/
+AND_OP.3: "&&" | /and(?![a-zA-Z0-9_])/
+EQUALITY_OP.4: "==" | "!="
+POW_OP.2: "**"
+COMPARISON_OP.1: "<=" | ">=" | "<" | ">"
+ADDITIVE_OP: "+" | "-"
+MULTIPLICATIVE_OP: "*" | "/" | "%"
+UNARY_OP.2: "!" | /not(?![a-zA-Z0-9_])/
+
+// FIXED: Enhanced string support with proper escaping - HIGHEST PRIORITY
+STRING.10: /"(\\.|[^"\\])*"/ | /'(\\.|[^'\\])*'/
+TEMPLATE_STRING.10: /`(\\.|[^`\\])*`/
+
+// ======== Whitespace and Comments (FIXED) ========
+%import common.WS
+%import common.NEWLINE
+%ignore WS
+%ignore NEWLINE
+
+// FIXED: Proper comment support
+COMMENT: "//" /[^\r\n]*/
+%ignore COMMENT
+
+HASH_COMMENT: /#[^\r\n]*/
+%ignore HASH_COMMENT

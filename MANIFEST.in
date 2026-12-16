@@ -1,0 +1,7 @@
+include LICENSE
+recursive-include sona *.lark
+recursive-include stdlib *.smod *.py
+include examples/hello.sona examples/variables_math.sona examples/functions.sona
+include examples/control_flow.sona examples/stdlib_math.sona examples/stdlib_string.sona
+include examples/stdlib_json.sona examples/stdlib_fs.sona examples/calculator.sona
+recursive-include examples/learning *.sona

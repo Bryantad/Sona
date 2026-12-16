@@ -1,0 +1,81 @@
+"""Contracts for model-agnostic local intelligence runtimes."""
+
+from .contracts import (
+    HardwareProfile,
+    InferenceChunk,
+    InferenceContext,
+    InferenceJobId,
+    InferenceRequest,
+    InferenceResponse,
+    InferenceState,
+    LocalModelProvider,
+    ModelFormat,
+    ModelIdentity,
+    ModelState,
+    ResidencyPolicy,
+    RuntimeAdapter,
+    new_inference_job_id,
+)
+from .gguf import GGUFFormatError, GGUFMetadata, read_gguf_metadata
+from .hardware import discover_hardware_profile
+from .llama_cpp_runtime import (
+    InferenceCancelled,
+    InferenceTimeout,
+    LlamaCppRuntimeAdapter,
+    LocalRuntimeError,
+    LocalRuntimeUnavailable,
+    RuntimeDiscovery,
+    discover_runtime,
+)
+from .preflight import assess_model_preflight
+from .registry import LocalModelRegistry, ModelInspection, ModelRegistryError
+from .service import (
+    InferenceJobSnapshot,
+    InferenceQueueFull,
+    InferenceWaitTimeout,
+    LocalAIService,
+    LocalAIServiceError,
+    LocalAIServiceLimits,
+    LocalAIServiceSnapshot,
+    UnknownInferenceJob,
+)
+
+__all__ = [
+    "HardwareProfile",
+    "InferenceCancelled",
+    "InferenceChunk",
+    "InferenceContext",
+    "InferenceJobId",
+    "InferenceJobSnapshot",
+    "InferenceQueueFull",
+    "InferenceRequest",
+    "InferenceResponse",
+    "InferenceState",
+    "InferenceTimeout",
+    "GGUFFormatError",
+    "GGUFMetadata",
+    "InferenceWaitTimeout",
+    "LlamaCppRuntimeAdapter",
+    "LocalAIService",
+    "LocalAIServiceError",
+    "LocalAIServiceLimits",
+    "LocalAIServiceSnapshot",
+    "LocalModelProvider",
+    "LocalModelRegistry",
+    "LocalRuntimeError",
+    "LocalRuntimeUnavailable",
+    "ModelFormat",
+    "ModelIdentity",
+    "ModelInspection",
+    "ModelRegistryError",
+    "ModelState",
+    "ResidencyPolicy",
+    "RuntimeAdapter",
+    "RuntimeDiscovery",
+    "UnknownInferenceJob",
+    "discover_runtime",
+    "discover_hardware_profile",
+    "read_gguf_metadata",
+    "assess_model_preflight",
+    "new_inference_job_id",
+]

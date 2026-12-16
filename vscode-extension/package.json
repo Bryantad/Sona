@@ -1,0 +1,752 @@
+{
+  "name": "sona-ai-native-programming",
+  "displayName": "Sona",
+  "description": "AI-native programming with Sona diagnostics, approval-gated local Guide edits, a Proof Mode Explorer, read-only Runtime view, Guardian workflows, and a preview Sona AI Console.",
+  "version": "0.17.0",
+  "publisher": "Waycoreinc",
+  "icon": "assets/icon.png",
+  "engines": {
+    "vscode": "^1.91.0",
+    "node": ">=22.24.0 <23"
+  },
+  "categories": [
+    "Programming Languages",
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "sona",
+    "ai",
+    "programming",
+    "cognitive",
+    "cognitive-programming-language",
+    "cognitive programming language",
+    "guardian",
+    "proof",
+    "release-evidence",
+    "guide",
+    "learning"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Bryantad/Sona.git"
+  },
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "sona",
+        "aliases": [
+          "Sona",
+          "sona"
+        ],
+        "extensions": [
+          ".sona",
+          ".smod"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "sona",
+          "title": "Sona",
+          "icon": "assets/icon.png"
+        }
+      ]
+    },
+    "views": {
+      "sona": [
+        {
+          "id": "sona.proofModeExplorer",
+          "name": "%view.proofMode%"
+        },
+        {
+          "id": "sona.runtimeView",
+          "name": "%view.runtime%"
+        },
+        {
+          "id": "sona.aiConsole",
+          "name": "%view.aiConsole%",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "sona.runtime.refresh",
+        "title": "%command.runtime.refresh%",
+        "category": "%category.runtime%"
+      },
+      {
+        "command": "sona.guide.explainDiagnostic",
+        "title": "%command.guide.explainDiagnostic%",
+        "category": "%category.guide%"
+      },
+      {
+        "command": "sona.guide.explainSelection",
+        "title": "%command.guide.explainSelection%",
+        "category": "%category.guide%"
+      },
+      {
+        "command": "sona.guide.proposeEdit",
+        "title": "%command.guide.proposeEdit%",
+        "category": "%category.guide%"
+      },
+      {
+        "command": "sona.guide.focus",
+        "title": "%command.guide.focus%",
+        "category": "%category.guide%"
+      },
+      {
+        "command": "sona.guide.setup",
+        "title": "%command.guide.setup%",
+        "category": "%category.guide%"
+      },
+      {
+        "command": "sona.guide.explainProof",
+        "title": "%command.guide.explainProof%",
+        "category": "%category.guide%"
+      },
+      {
+        "command": "sona.guide.explainGuardian",
+        "title": "%command.guide.explainGuardian%",
+        "category": "%category.guide%"
+      },
+      {
+        "command": "sona.aiConsole.focus",
+        "title": "%command.aiConsole.open%",
+        "category": "Sona",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "sona.aiConsole.clear",
+        "title": "%command.aiConsole.clear%",
+        "category": "Sona",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "sona.aiConsole.selectAgent",
+        "title": "%command.aiConsole.selectAgent%",
+        "category": "Sona",
+        "icon": "$(account)"
+      },
+      {
+        "command": "sona.welcome",
+        "title": "%command.welcome%",
+        "category": "Sona",
+        "icon": "$(home)"
+      },
+      {
+        "command": "sona.aiPlanSelection",
+        "title": "%command.aiPlanSelection%",
+        "category": "Sona",
+        "icon": "$(list-unordered)"
+      },
+      {
+        "command": "sona.aiReviewSelection",
+        "title": "%command.aiReviewSelection%",
+        "category": "Sona",
+        "icon": "$(search)"
+      },
+      {
+        "command": "sona.setup.azure",
+        "title": "%command.setup.azure%",
+        "category": "Sona",
+        "icon": "$(cloud)"
+      },
+      {
+        "command": "sona.setup.manual",
+        "title": "%command.setup.manual%",
+        "category": "Sona",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "sona.selectUserProfile",
+        "title": "%command.displayPreference%",
+        "category": "Sona",
+        "icon": "$(person)"
+      },
+      {
+        "command": "sona.run",
+        "title": "%command.run%",
+        "category": "Sona",
+        "icon": "$(play)"
+      },
+      {
+        "command": "sona.multiverse.run",
+        "title": "%command.multiverse.run%",
+        "category": "Sona",
+        "enablement": "sona.multiverseAvailable && isWorkspaceTrusted && editorLangId == sona && resourceScheme == file"
+      },
+      {
+        "command": "sona.proofMode.run",
+        "title": "%command.proof.run%",
+        "category": "Sona",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "sona.proofMode.verifyReceipt",
+        "title": "%command.proof.verify%",
+        "category": "Sona",
+        "icon": "$(verified-filled)"
+      },
+      {
+        "command": "sona.proofMode.compareReceipts",
+        "title": "%command.proof.compare%",
+        "category": "Sona",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "sona.proofMode.inspectReceipt",
+        "title": "%command.proof.inspect%",
+        "category": "Sona",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "sona.proofMode.openReceipt",
+        "title": "%command.proof.open%",
+        "category": "Sona",
+        "icon": "$(json)"
+      },
+      {
+        "command": "sona.proofMode.refresh",
+        "title": "%command.proof.refresh%",
+        "category": "Sona",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "sona.proofMode.explainWithGuardian",
+        "title": "%command.proof.explainGuardian%",
+        "category": "Sona",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "sona.transpile",
+        "title": "%command.transpile%",
+        "category": "Sona",
+        "icon": "$(arrow-right)"
+      },
+      {
+        "command": "sona.repl",
+        "title": "%command.repl%",
+        "category": "Sona",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "sona.check",
+        "title": "%command.check%",
+        "category": "Sona",
+        "icon": "$(check)"
+      },
+      {
+        "command": "sona.format",
+        "title": "%command.format%",
+        "category": "Sona",
+        "icon": "$(word-wrap)"
+      },
+      {
+        "command": "sona.explain",
+        "title": "%command.explain%",
+        "category": "Sona",
+        "icon": "$(question)"
+      },
+      {
+        "command": "sona.suggest",
+        "title": "%command.suggest%",
+        "category": "Sona",
+        "icon": "$(lightbulb)"
+      },
+      {
+        "command": "sona.profile",
+        "title": "%command.profile%",
+        "category": "Sona",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "sona.benchmark",
+        "title": "%command.benchmark%",
+        "category": "Sona",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "sona.info",
+        "title": "%command.info%",
+        "category": "Sona",
+        "icon": "$(info)"
+      },
+      {
+        "command": "sona.help",
+        "title": "%command.help%",
+        "category": "Sona",
+        "icon": "$(question)"
+      },
+      {
+        "command": "sona.checkAIConnection",
+        "title": "%command.checkAIConnection%",
+        "category": "Sona",
+        "icon": "$(pulse)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "sona.guide.explainDiagnostic",
+          "when": "editorLangId == sona"
+        },
+        {
+          "command": "sona.guide.explainSelection",
+          "when": "editorLangId == sona && editorHasSelection"
+        },
+        {
+          "command": "sona.guide.proposeEdit",
+          "when": "editorLangId == sona && editorHasSelection"
+        },
+        {
+          "command": "sona.guide.focus",
+          "when": "editorLangId == sona"
+        },
+        {
+          "command": "sona.aiConsole.focus",
+          "when": "true"
+        },
+        {
+          "command": "sona.aiConsole.clear",
+          "when": "true"
+        },
+        {
+          "command": "sona.aiConsole.selectAgent",
+          "when": "true"
+        },
+        {
+          "command": "sona.welcome",
+          "when": "true"
+        },
+        {
+          "command": "sona.setup.azure",
+          "when": "true"
+        },
+        {
+          "command": "sona.setup.manual",
+          "when": "true"
+        },
+        {
+          "command": "sona.selectUserProfile",
+          "when": "true"
+        },
+        {
+          "command": "sona.run",
+          "when": "editorLangId == sona"
+        },
+        {
+          "command": "sona.multiverse.run",
+          "when": "sona.multiverseAvailable && isWorkspaceTrusted && editorLangId == sona && resourceScheme == file"
+        },
+        {
+          "command": "sona.proofMode.run",
+          "when": "editorLangId == sona && isWorkspaceTrusted"
+        },
+        {
+          "command": "sona.proofMode.verifyReceipt",
+          "when": "true"
+        },
+        {
+          "command": "sona.proofMode.compareReceipts",
+          "when": "isWorkspaceTrusted"
+        },
+        {
+          "command": "sona.proofMode.inspectReceipt",
+          "when": "true"
+        },
+        {
+          "command": "sona.proofMode.openReceipt",
+          "when": "true"
+        },
+        {
+          "command": "sona.proofMode.refresh",
+          "when": "true"
+        },
+        {
+          "command": "sona.proofMode.explainWithGuardian",
+          "when": "isWorkspaceTrusted"
+        },
+        {
+          "command": "sona.transpile",
+          "when": "editorLangId == sona"
+        },
+        {
+          "command": "sona.repl",
+          "when": "true"
+        },
+        {
+          "command": "sona.check",
+          "when": "editorLangId == sona"
+        },
+        {
+          "command": "sona.format",
+          "when": "editorLangId == sona"
+        },
+        {
+          "command": "sona.explain",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "sona.suggest",
+          "when": "editorLangId == sona || editorLangId == python || editorLangId == javascript"
+        },
+        {
+          "command": "sona.profile",
+          "when": "editorLangId == sona"
+        },
+        {
+          "command": "sona.benchmark",
+          "when": "editorLangId == sona"
+        },
+        {
+          "command": "sona.info",
+          "when": "true"
+        },
+        {
+          "command": "sona.help",
+          "when": "true"
+        },
+        {
+          "command": "sona.checkAIConnection",
+          "when": "true"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "sona.runtime.refresh",
+          "when": "view == sona.runtimeView",
+          "group": "navigation"
+        },
+        {
+          "command": "sona.proofMode.run",
+          "when": "view == sona.proofModeExplorer && editorLangId == sona && isWorkspaceTrusted",
+          "group": "navigation@1"
+        },
+        {
+          "command": "sona.proofMode.verifyReceipt",
+          "when": "view == sona.proofModeExplorer",
+          "group": "navigation@2"
+        },
+        {
+          "command": "sona.proofMode.inspectReceipt",
+          "when": "view == sona.proofModeExplorer",
+          "group": "navigation@3"
+        },
+        {
+          "command": "sona.proofMode.compareReceipts",
+          "when": "view == sona.proofModeExplorer && isWorkspaceTrusted",
+          "group": "navigation@5"
+        },
+        {
+          "command": "sona.proofMode.refresh",
+          "when": "view == sona.proofModeExplorer",
+          "group": "navigation@4"
+        },
+        {
+          "command": "sona.aiConsole.clear",
+          "when": "view == sona.aiConsole",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "sona.proofMode.openReceipt",
+          "when": "view == sona.proofModeExplorer && viewItem == sonaProofReceipt",
+          "group": "inline@1"
+        },
+        {
+          "command": "sona.proofMode.verifyReceipt",
+          "when": "view == sona.proofModeExplorer && viewItem == sonaProofReceipt",
+          "group": "inline@2"
+        },
+        {
+          "command": "sona.proofMode.compareReceipts",
+          "when": "view == sona.proofModeExplorer && viewItem == sonaProofReceipt && isWorkspaceTrusted",
+          "group": "inline@4"
+        },
+        {
+          "command": "sona.proofMode.explainWithGuardian",
+          "when": "view == sona.proofModeExplorer && viewItem == sonaProofReceipt && isWorkspaceTrusted",
+          "group": "inline@3"
+        }
+      ],
+      "editor/context": [
+        {
+          "submenu": "sona.contextMenu",
+          "when": "editorLangId == sona",
+          "group": "sona"
+        }
+      ],
+      "sona.contextMenu": [
+        {
+          "command": "sona.guide.explainDiagnostic",
+          "when": "editorLangId == sona",
+          "group": "guide@1"
+        },
+        {
+          "command": "sona.guide.explainSelection",
+          "when": "editorLangId == sona && editorHasSelection",
+          "group": "guide@2"
+        },
+        {
+          "command": "sona.guide.proposeEdit",
+          "when": "editorLangId == sona && editorHasSelection",
+          "group": "guide@2.5"
+        },
+        {
+          "command": "sona.guide.focus",
+          "when": "editorLangId == sona",
+          "group": "guide@3"
+        },
+        {
+          "command": "sona.run",
+          "when": "editorLangId == sona",
+          "group": "execution"
+        },
+        {
+          "command": "sona.proofMode.run",
+          "when": "editorLangId == sona && isWorkspaceTrusted",
+          "group": "execution@2"
+        },
+        {
+          "command": "sona.transpile",
+          "when": "editorLangId == sona",
+          "group": "execution"
+        },
+        {
+          "command": "sona.check",
+          "when": "editorLangId == sona",
+          "group": "validation"
+        },
+        {
+          "command": "sona.format",
+          "when": "editorLangId == sona",
+          "group": "validation"
+        },
+        {
+          "command": "sona.explain",
+          "when": "editorHasSelection",
+          "group": "ai"
+        },
+        {
+          "command": "sona.suggest",
+          "when": "editorLangId == sona",
+          "group": "ai"
+        }
+      ]
+    },
+    "submenus": [
+      {
+        "id": "sona.contextMenu",
+        "label": "%submenu.sonaContext%"
+      }
+    ],
+    "configuration": {
+      "title": "Sona",
+      "properties": {
+        "sona.guide.mode": {
+          "type": "string",
+          "enum": [
+            "guided",
+            "balanced",
+            "expert"
+          ],
+          "default": "guided",
+          "description": "%setting.guide.mode%"
+        },
+        "sona.guide.style": {
+          "type": "string",
+          "enum": [
+            "simple",
+            "visual",
+            "technical"
+          ],
+          "default": "simple",
+          "description": "%setting.guide.style%"
+        },
+        "sona.guide.density": {
+          "type": "string",
+          "enum": [
+            "focused",
+            "normal",
+            "complete"
+          ],
+          "default": "normal",
+          "description": "%setting.guide.density%"
+        },
+        "sona.guide.quiet": {
+          "type": "boolean",
+          "default": false,
+          "description": "%setting.guide.quiet%"
+        },
+        "sona.guide.localModelId": {
+          "type": "string",
+          "default": "",
+          "description": "%setting.guide.localModelId%"
+        },
+        "sona.guide.showSetup": {
+          "type": "boolean",
+          "default": true,
+          "description": "%setting.guide.showSetup%"
+        },
+        "sona.cli.pythonPath": {
+          "type": "string",
+          "default": "python",
+          "description": "%setting.cli.pythonPath%"
+        },
+        "sona.locale": {
+          "type": "string",
+          "enum": [
+            "",
+            "en",
+            "es",
+            "ja",
+            "zh-CN"
+          ],
+          "default": "",
+          "description": "%setting.locale%"
+        },
+        "sona.cli.timeout": {
+          "type": "number",
+          "default": 30000,
+          "description": "%setting.cli.timeout%"
+        },
+        "sona.displayPreference": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "focused",
+            "readable"
+          ],
+          "default": "standard",
+          "description": "%setting.displayPreference%",
+          "enumDescriptions": [
+            "%setting.displayPreference.standard%",
+            "%setting.displayPreference.focused%",
+            "%setting.displayPreference.readable%"
+          ]
+        },
+        "sona.userProfile": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "focused",
+            "readable"
+          ],
+          "default": "standard",
+          "description": "%setting.userProfile%",
+          "deprecationMessage": "%setting.userProfile.deprecation%",
+          "enumDescriptions": [
+            "%setting.displayPreference.standard%",
+            "%setting.displayPreference.focused%",
+            "%setting.displayPreference.readable%"
+          ]
+        },
+        "sona.ai.autoSetup": {
+          "type": "boolean",
+          "default": true,
+          "description": "%setting.ai.autoSetup%"
+        },
+        "sona.ai.defaultAgent": {
+          "type": "string",
+          "enum": [
+            "sona",
+            "qwen",
+            "claude",
+            "codex",
+            "local"
+          ],
+          "default": "sona",
+          "description": "%setting.ai.defaultAgent%"
+        },
+        "sona.ai.qwen.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "%setting.ai.qwen.enabled%"
+        },
+        "sona.ai.qwen.model": {
+          "type": "string",
+          "default": "qwen2.5-coder:7b",
+          "description": "%setting.ai.qwen.model%"
+        },
+        "sona.ai.ollama.url": {
+          "type": "string",
+          "default": "http://127.0.0.1:11434",
+          "description": "%setting.ai.ollama.url%"
+        },
+        "sona.ai.claude.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "%setting.ai.claude.enabled%"
+        },
+        "sona.ai.codex.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "%setting.ai.codex.enabled%"
+        },
+        "sona.onboarding.showWelcome": {
+          "type": "boolean",
+          "default": true,
+          "description": "%setting.onboarding.showWelcome%"
+        }
+      }
+    }
+  },
+  "activationEvents": [
+    "onLanguage:sona",
+    "onView:sona.proofModeExplorer",
+    "onView:sona.runtimeView",
+    "onView:sona.aiConsole",
+    "onCommand:sona.proofMode.run",
+    "onCommand:sona.runtime.refresh",
+    "onCommand:sona.proofMode.verifyReceipt",
+    "onCommand:sona.proofMode.compareReceipts",
+    "onCommand:sona.proofMode.inspectReceipt",
+    "onCommand:sona.proofMode.openReceipt",
+    "onCommand:sona.proofMode.refresh",
+    "onCommand:sona.proofMode.explainWithGuardian",
+    "onCommand:sona.aiConsole.focus",
+    "onCommand:sona.aiConsole.clear",
+    "onCommand:sona.aiConsole.selectAgent",
+    "onCommand:sona.selectUserProfile",
+    "onCommand:sona.welcome",
+    "onStartupFinished"
+  ],
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p ."
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.9",
+    "@types/vscode": "1.91.0",
+    "typescript": "5.7.3"
+  },
+  "overrides": {
+    "@azure/identity": "4.14.1",
+    "@azure/abort-controller": "2.1.2",
+    "@azure/core-auth": "1.10.1",
+    "@azure/core-client": "1.10.1",
+    "@azure/core-rest-pipeline": "1.22.2",
+    "@azure/core-tracing": "1.3.0",
+    "@azure/core-util": "1.13.0",
+    "@azure/logger": "1.3.0",
+    "@typespec/ts-http-runtime": "0.3.0",
+    "brace-expansion": "5.0.12",
+    "cheerio": "1.0.0-rc.12",
+    "fast-uri": "3.1.8",
+    "markdown-it": "14.3.2",
+    "js-yaml": "4.3.2",
+    "minimatch": "11.0.13",
+    "semver": "7.8.6",
+    "qs": "6.16.1",
+    "undici": "7.29.0"
+  }
+}

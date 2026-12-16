@@ -1,0 +1,356 @@
+# sort.smod
+# Purpose: Sona-authored sorting helpers for the public stdlib foundation.
+
+const module_format = "smod-runtime"
+const runtime_backend = "smod"
+
+func __copy(sequence) {
+    let out = []
+    if sequence {
+        for item in sequence {
+            out.append(item)
+        }
+    }
+    return out
+}
+
+func __at(values, index) {
+    let current_index = 0
+    for selected_value in values {
+        if current_index == index {
+            return selected_value
+        }
+        current_index = current_index + 1
+    }
+    return nil
+}
+
+func __key(value, key_func) {
+    if key_func == nil {
+        return value
+    }
+    return key_func(value)
+}
+
+func __comes_before(a, b, key_func, reverse) {
+    let ka = __key(a, key_func)
+    let kb = __key(b, key_func)
+    if reverse {
+        return ka > kb
+    }
+    return ka < kb
+}
+
+func __insertion(sequence, key_func=nil, reverse=false) {
+    let pool = __copy(sequence)
+    let out = []
+    while len(pool) > 0 {
+        let best_index = 0
+        let i = 1
+        while i < len(pool) {
+            let current_value = __at(pool, i)
+            let best_value = __at(pool, best_index)
+            if __comes_before(current_value, best_value, key_func, reverse) {
+                best_index = i
+            }
+            i = i + 1
+        }
+        let selected_value = pool.pop(best_index)
+        out.append(selected_value)
+    }
+    return out
+}
+
+func sort(sequence, order="asc") {
+    let reverse = false
+    if order == "desc" {
+        reverse = true
+    }
+    if order == "descending" {
+        reverse = true
+    }
+    if order == "reverse" {
+        reverse = true
+    }
+    return __insertion(sequence, nil, reverse)
+}
+
+func __quicksort(sequence, key_func) {
+    if len(sequence) <= 1 {
+        return __copy(sequence)
+    }
+
+    let pivot_value = sequence[int(len(sequence) / 2)]
+    let pivot_key = __key(pivot_value, key_func)
+    let lower_values = []
+    let equal_values = []
+    let higher_values = []
+    for value in sequence {
+        let value_key = __key(value, key_func)
+        if value_key < pivot_key {
+            lower_values.append(value)
+        } else {
+            if pivot_key < value_key {
+                higher_values.append(value)
+            } else {
+                equal_values.append(value)
+            }
+        }
+    }
+
+    let sorted_lower = __quicksort(lower_values, key_func)
+    let sorted_higher = __quicksort(higher_values, key_func)
+    let sorted_values = []
+    for value in sorted_lower {
+        sorted_values.append(value)
+    }
+    for value in equal_values {
+        sorted_values.append(value)
+    }
+    for value in sorted_higher {
+        sorted_values.append(value)
+    }
+    return sorted_values
+}
+
+func quicksort(sequence, key=nil) {
+    return __quicksort(sequence, key)
+}
+
+func __merge_sorted(left, right, key_func) {
+    let merged_values = []
+    let left_index = 0
+    let right_index = 0
+    while left_index < len(left) {
+        while right_index < len(right) {
+            if __key(left[left_index], key_func) <= __key(right[right_index], key_func) {
+                break
+            }
+            merged_values.append(right[right_index])
+            right_index = right_index + 1
+        }
+        merged_values.append(left[left_index])
+        left_index = left_index + 1
+    }
+    while right_index < len(right) {
+        merged_values.append(right[right_index])
+        right_index = right_index + 1
+    }
+    return merged_values
+}
+
+func __mergesort(sequence, key_func) {
+    if len(sequence) <= 1 {
+        return __copy(sequence)
+    }
+
+    let middle = int(len(sequence) / 2)
+    let left_values = []
+    let right_values = []
+    let index = 0
+    while index < len(sequence) {
+        if index < middle {
+            left_values.append(sequence[index])
+        } else {
+            right_values.append(sequence[index])
+        }
+        index = index + 1
+    }
+    let sorted_left = __mergesort(left_values, key_func)
+    let sorted_right = __mergesort(right_values, key_func)
+    return __merge_sorted(sorted_left, sorted_right, key_func)
+}
+
+func mergesort(sequence, key=nil) {
+    return __mergesort(sequence, key)
+}
+
+func stable_sort(sequence, key=nil) {
+    return __insertion(sequence, key, false)
+}
+
+func reverse_sort(sequence, key=nil) {
+    return __insertion(sequence, key, true)
+}
+
+func __is_ascii_digit(character) {
+    return character >= "0" and character <= "9"
+}
+
+func __natural_before(left, right) {
+    let left_index = 0
+    let right_index = 0
+    while left_index < len(left) and right_index < len(right) {
+        let left_character = left[left_index]
+        let right_character = right[right_index]
+        let left_is_digit = __is_ascii_digit(left_character)
+        let right_is_digit = __is_ascii_digit(right_character)
+
+        if left_is_digit and right_is_digit {
+            let left_number = 0
+            while left_index < len(left) and __is_ascii_digit(left[left_index]) {
+                left_number = (left_number * 10) + int(left[left_index])
+                left_index = left_index + 1
+            }
+            let right_number = 0
+            while right_index < len(right) and __is_ascii_digit(right[right_index]) {
+                right_number = (right_number * 10) + int(right[right_index])
+                right_index = right_index + 1
+            }
+            if left_number < right_number {
+                return true
+            }
+            if right_number < left_number {
+                return false
+            }
+        } else {
+            let left_folded = left_character.lower()
+            let right_folded = right_character.lower()
+            if left_folded < right_folded {
+                return true
+            }
+            if right_folded < left_folded {
+                return false
+            }
+            left_index = left_index + 1
+            right_index = right_index + 1
+        }
+    }
+    return left_index >= len(left) and right_index < len(right)
+}
+
+func __natural_quicksort(sequence) {
+    if len(sequence) <= 1 {
+        return __copy(sequence)
+    }
+
+    let pivot_value = sequence[int(len(sequence) / 2)]
+    let lower_values = []
+    let equal_values = []
+    let higher_values = []
+    for value in sequence {
+        if __natural_before(value, pivot_value) {
+            lower_values.append(value)
+        } else {
+            if __natural_before(pivot_value, value) {
+                higher_values.append(value)
+            } else {
+                equal_values.append(value)
+            }
+        }
+    }
+
+    let sorted_values = []
+    for value in __natural_quicksort(lower_values) {
+        sorted_values.append(value)
+    }
+    for value in equal_values {
+        sorted_values.append(value)
+    }
+    for value in __natural_quicksort(higher_values) {
+        sorted_values.append(value)
+    }
+    return sorted_values
+}
+
+func insertion_sort(sequence) {
+    return __insertion(sequence, nil, false)
+}
+
+func top_k(sequence, k, key=nil) {
+    let sorted_values = __insertion(sequence, key, true)
+    let out = []
+    let i = 0
+    while i < len(sorted_values) {
+        if i >= k {
+            break
+        }
+        let selected_value = __at(sorted_values, i)
+        out.append(selected_value)
+        i = i + 1
+    }
+    return out
+}
+
+func bottom_k(sequence, k, key=nil) {
+    let sorted_values = __insertion(sequence, key, false)
+    let out = []
+    let i = 0
+    while i < len(sorted_values) {
+        if i >= k {
+            break
+        }
+        let selected_value = __at(sorted_values, i)
+        out.append(selected_value)
+        i = i + 1
+    }
+    return out
+}
+
+func is_sorted(sequence, reverse=false) {
+    if len(sequence) <= 1 {
+        return true
+    }
+    let i = 1
+    while i < len(sequence) {
+        let previous_value = __at(sequence, i - 1)
+        let current_value = __at(sequence, i)
+        if reverse {
+            if previous_value < current_value {
+                return false
+            }
+        } else {
+            if previous_value > current_value {
+                return false
+            }
+        }
+        i = i + 1
+    }
+    return true
+}
+
+func sort_by_frequency(sequence) {
+    let pool = __copy(sequence)
+    let sorted_values = []
+    while len(pool) > 0 {
+        let best_index = 0
+        let best_count = 0
+        for value in pool {
+            let best_value = __at(pool, best_index)
+            if value == best_value {
+                best_count = best_count + 1
+            }
+        }
+        let i = 1
+        while i < len(pool) {
+            let current_count = 0
+            for value in pool {
+                let candidate_value = __at(pool, i)
+                if value == candidate_value {
+                    current_count = current_count + 1
+                }
+            }
+            if current_count > best_count {
+                best_index = i
+                best_count = current_count
+            }
+            i = i + 1
+        }
+        let best_value = __at(pool, best_index)
+        let removal_index = 0
+        while removal_index < len(pool) {
+            let removal_value = __at(pool, removal_index)
+            if removal_value == best_value {
+                let selected_value = pool.pop(removal_index)
+                sorted_values.append(selected_value)
+            } else {
+                removal_index = removal_index + 1
+            }
+        }
+    }
+    return sorted_values
+}
+
+func natural_sort(sequence) {
+    return __natural_quicksort(sequence)
+}

@@ -1,0 +1,4 @@
+import fs;
+fs.write_text("save.txt", "Level 25");
+let saved = fs.read_text("save.txt");
+print(saved);

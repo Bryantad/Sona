@@ -1,0 +1,91 @@
+# hashing.smod
+# Purpose: Sona-authored hashing wrapper over private intrinsics.
+
+import fs
+
+const module_format = "smod-runtime"
+const runtime_backend = "smod"
+
+func sha256(data) {
+    return intrinsic_sha256(data)
+}
+
+func sha512(data) {
+    return intrinsic_sha512(data)
+}
+
+func hmac_sha256(key, message) {
+    return intrinsic_hmac_sha256(key, message)
+}
+
+func hash(data) {
+    return sha256(data)
+}
+
+func digest(data, options=nil) {
+    if options == nil {
+        return sha256(data)
+    }
+    return checksum(data, options.get("algorithm"))
+}
+
+func checksum(data, algorithm=nil) {
+    if algorithm == nil {
+        return sha256(data)
+    }
+    let selected = str(algorithm).lower()
+    if selected == "sha256" {
+        return sha256(data)
+    }
+    if selected == "sha512" {
+        return sha512(data)
+    }
+    if selected == "md5" {
+        return md5(data)
+    }
+    if selected == "sha1" {
+        return sha1(data)
+    }
+    if selected == "blake2b" {
+        return blake2b(data)
+    }
+    return nil
+}
+
+func md5(data) {
+    return intrinsic_md5(data)
+}
+
+func sha1(data) {
+    return intrinsic_sha1(data)
+}
+
+func blake2b(data, digest_size=nil) {
+    if digest_size == nil {
+        return intrinsic_blake2b(data)
+    }
+    return intrinsic_blake2b(data, digest_size)
+}
+
+func sha3_256(data) {
+    return intrinsic_sha3_256(data)
+}
+
+func sha3_512(data) {
+    return intrinsic_sha3_512(data)
+}
+
+func hash_file(file_path, algorithm=nil) {
+    let selected = "sha256"
+    if algorithm != nil {
+        selected = str(algorithm).lower()
+    }
+    if selected != "sha256" and selected != "sha512" {
+        return nil
+    }
+    let data = fs.read_bytes(file_path)
+    if selected == "sha256" {
+        return intrinsic_sha256(data)
+    }
+    return intrinsic_sha512(data)
+}

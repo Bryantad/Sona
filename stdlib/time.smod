@@ -1,0 +1,94 @@
+const module_format = "smod-runtime"
+const runtime_backend = "smod"
+
+# time.smod
+# Purpose: Time operations for retrieving timestamps, formatting, parsing, and measuring durations.
+# Inputs: ISO timestamps, durations in seconds, optional timezone identifiers.
+# Outputs: Strings (ISO or formatted), floats for timestamps/differences, and maps for parsed components.
+# Errors: Invalid inputs fall back to sane defaults; future revisions will surface Result errors.
+
+func __default(value, fallback) {
+	if value == nil {
+		return fallback
+	}
+	return value
+}
+
+func now(timespec=nil, tz=nil) {
+	return time_now(__default(timespec, nil), __default(tz, nil))
+}
+
+func utcnow(timespec=nil) {
+	return time_utcnow(__default(timespec, nil))
+}
+
+func timestamp() {
+	return time_timestamp()
+}
+
+func from_timestamp(value, timespec=nil, tz=nil) {
+	return time_from_timestamp(
+		value,
+		__default(timespec, nil),
+		__default(tz, nil)
+	)
+}
+
+func to_timestamp(value, tz=nil) {
+	return time_to_timestamp(value, __default(tz, nil))
+}
+
+func parse(value, tz=nil, timespec=nil) {
+	return time_parse(
+		value,
+		__default(tz, nil),
+		__default(timespec, "microseconds")
+	)
+}
+
+func format_iso(value, timespec=nil, tz=nil) {
+	return time_format_iso(
+		value,
+		__default(timespec, nil),
+		__default(tz, nil)
+	)
+}
+
+func format(value, pattern, tz=nil) {
+	return time_format_pattern(
+		value,
+		pattern,
+		__default(tz, nil)
+	)
+}
+
+func diff(start, end, unit=nil, absolute=nil) {
+	if absolute == nil {
+		absolute = true
+	}
+	return time_diff(
+		start,
+		end,
+		__default(unit, "seconds"),
+		absolute
+	)
+}
+
+func shift(value, options=nil) {
+	if options == nil {
+		options = {}
+	}
+	return time_shift(value, options)
+}
+
+func sleep(seconds) {
+	time_sleep(seconds)
+}
+
+func monotonic() {
+	return time_monotonic()
+}
+
+func perf_counter() {
+	return time_perf_counter()
+}

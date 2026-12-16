@@ -1,0 +1,31 @@
+"""Validation utility functions for Sona"""
+
+const module_format = "smod-runtime"
+const runtime_backend = "smod"
+
+# Core validation functions
+func is_number(x) {
+    return type(x) == "number" 
+}
+
+func is_string(x) {
+    return type(x) == "string" 
+}
+
+func is_empty(x) {
+    return x == "" or x == [] or x == null 
+}
+
+func has_length(x) {
+    return type(x) == "string" or type(x) == "array" 
+}
+
+func in_range(x, min, max) {
+    return x >= min and x <= max 
+}
+
+# Email validation
+func is_email(email) {
+    if not is_string(email) { return false }
+    return string.match(email, "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")
+}
